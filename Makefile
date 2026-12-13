@@ -2,7 +2,7 @@
 BUILD_DIR := build
 COVERAGE_DIR := build-coverage
 SANITIZE_DIR := build-sanitize
-EXECUTABLE := adequatec
+EXECUTABLE := adq
 TEST_LEXER := test_lexer
 TEST_AST := test_ast
 SRC_DIR := src
@@ -40,12 +40,13 @@ format:
 	@find $(SRC_DIR) -name "*.cpp" -o -name "*.hpp" | xargs clang-format -i
 	@echo "Formatting complete!"
 
-# Build and run
+# Build and compile a source file: make run FILE=path/to/file.adq
 run: build
+	@test -n "$(FILE)" || { echo "usage: make run FILE=path/to/file.adq"; exit 1; }
 	@echo ""
-	@echo "Running $(EXECUTABLE):"
+	@echo "Running $(EXECUTABLE) on $(FILE):"
 	@echo "----------------------------"
-	@./$(BUILD_DIR)/$(EXECUTABLE)
+	@./$(BUILD_DIR)/$(EXECUTABLE) $(ARGS) $(FILE)
 
 # Lint code with clang-tidy
 lint:
@@ -105,7 +106,8 @@ help:
 	@echo "  make build   - Build the project"
 	@echo "  make clean   - Remove $(BUILD_DIR) directory"
 	@echo "  make format  - Format all source code"
-	@echo "  make run     - Build and run $(EXECUTABLE)"
+	@echo "  make run FILE=<file> [ARGS=--dump-ast] - Build and compile <file>"
+	@echo "  make test-all  - Build and run all tests"
 	@echo "  make lint      - Run clang-tidy checks"
 	@echo "  make coverage  - Build with --coverage, run tests, generate gcovr report"
 	@echo "  make sanitize  - Build with ASan+UBSan and run all tests"
