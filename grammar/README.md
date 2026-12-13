@@ -18,7 +18,7 @@ Adequate-C does **not** use a parser generator (yacc, bison, ANTLR, etc.). The l
 
 The parser is a **recursive-descent** parser based on `current_grammar.ebnf`. Roughly, each non-terminal becomes a parsing function. Each function looks at the current token (one token of lookahead) and picks a production using that production's Selection set. Because the grammar is LL(1), one token is always enough to make that choice, and the parser never has to backtrack.
 
-When the grammar changes, the parser should be changed to match, and the sets below should be recomputed.
+When the grammar changes, the parser should be changed to match, and the sets should be recomputed.
 
 ## Notation
 
@@ -39,7 +39,8 @@ Terminals are the basic symbols of the language: the **tokens** that the lexer p
 Non-terminals are named syntactic categories (`<Stmt>`, `<Expr>`, `<type>`, ...). They are defined by one or more productions made of terminals and other non-terminals. Parsing a non-terminal means expanding its productions until only terminals are left. The **start symbol** is `<program>`. Every valid Adequate-C source file is derived from it.
 
 ## What LL(1) means
-A grammar is LL(1) if, for every non-terminal, the **Selection sets are not disjoint**. The First, Follow and Selection sets in the PDF are how we show this for Adequate-C.
+
+A grammar is LL(1) if, for every non-terminal, the **Selection sets are disjoint**. The First, Follow and Selection sets in the PDF are how we show this for Adequate-C.
 
 LL(1) grammars cannot be left-recursive or ambiguous. This is why the grammar uses `-tail` non-terminals (for example `<additive-expression-tail>`). Those rules factor out common prefixes and remove left recursion, so the grammar can still describe operator precedence.
 
