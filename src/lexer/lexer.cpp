@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cstddef>
 #include <iterator>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -274,6 +275,22 @@ constexpr auto PUNCTUATORS =
 	{"{", TokenType::LBRACE},
 	{"}", TokenType::RBRACE},
     });
+
+// An entry that starts with an earlier entry can never match, because the
+// earlier one wins first: ">" before ">>=" would lex ">>=" as ">", ">", "=".
+static_assert(
+    [] {
+	    for (const auto &[i, entry] : std::views::enumerate(PUNCTUATORS)) {
+		    for (const auto &later :
+			 PUNCTUATORS | std::views::drop(i + 1)) {
+			    if (later.first.starts_with(entry.first)) {
+				    return false;
+			    }
+		    }
+	    }
+	    return true;
+    }(),
+    "PUNCTUATORS: list a longer operator before any operator it starts with");
 } // namespace
 
 // Tokenizer
