@@ -50,6 +50,10 @@ FetchContent_Declare(
     GIT_TAG        v1.17.0
 )
 FetchContent_MakeAvailable(googletest)
+# Third-party code: its warnings must not fail our -Werror CI builds
+foreach(gtest_target gtest gtest_main gmock gmock_main)
+    target_compile_options(${gtest_target} PRIVATE -w)
+endforeach()
 enable_testing()
 
 # =======================================================================
