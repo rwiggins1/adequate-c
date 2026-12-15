@@ -46,7 +46,7 @@ struct QualifiedName {
 	std::string name;
 
 	QualifiedName() = default;
-	QualifiedName(std::string name) : name(std::move(name)) {}
+	explicit QualifiedName(std::string name) : name(std::move(name)) {}
 	QualifiedName(std::vector<std::string> qualifiers, std::string name)
 	    : qualifiers(std::move(qualifiers)), name(std::move(name)) {}
 

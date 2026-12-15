@@ -11,7 +11,7 @@ class IntegerLiteralAST : public ExprAST {
 	std::int32_t value;
 
 public:
-	IntegerLiteralAST(std::int32_t val);
+	explicit IntegerLiteralAST(std::int32_t val);
 	[[nodiscard]] std::int32_t getValue() const noexcept { return value; }
 	void accept(ASTVisitor &v) override { v.visit(*this); }
 };
@@ -33,7 +33,7 @@ class StringLiteralAST : public ExprAST {
 	std::string value;
 
 public:
-	StringLiteralAST(std::string value);
+	explicit StringLiteralAST(std::string value);
 	[[nodiscard]] std::string getValue() const { return value; };
 	void accept(ASTVisitor &v) override { v.visit(*this); }
 };
@@ -42,7 +42,7 @@ class CharLiteralAST : public ExprAST {
 	char value;
 
 public:
-	CharLiteralAST(const char &value);
+	explicit CharLiteralAST(const char &value);
 	[[nodiscard]] char getValue() const noexcept { return value; }
 	void accept(ASTVisitor &v) override { v.visit(*this); }
 };
@@ -51,7 +51,7 @@ class BoolLiteralAST : public ExprAST {
 	bool value;
 
 public:
-	BoolLiteralAST(bool value);
+	explicit BoolLiteralAST(bool value);
 	[[nodiscard]] bool getValue() const noexcept { return value; }
 	void accept(ASTVisitor &v) override { v.visit(*this); }
 };
@@ -64,7 +64,7 @@ enum class UnaryOp : uint8_t {
 	NOT,
 	BIT_NOT,
 	POST_INCREMENT,
-	POST_DECREMENT
+	POST_DECREMENT,
 };
 
 class UnaryExprAST : public ExprAST {
@@ -96,7 +96,7 @@ enum class BinaryOp : uint8_t {
 	BIT_OR,
 	BIT_XOR,
 	SHL,
-	SHR
+	SHR,
 };
 
 class BinaryExprAST : public ExprAST {
@@ -135,8 +135,8 @@ class VariableExprAST : public ExprAST {
 	QualifiedName name;
 
 public:
-	VariableExprAST(std::string name);
-	VariableExprAST(QualifiedName name);
+	explicit VariableExprAST(std::string name);
+	explicit VariableExprAST(QualifiedName name);
 	[[nodiscard]] std::string getName() const { return name.name; }
 	[[nodiscard]] const QualifiedName &getQualifiedName() const noexcept {
 		return name;

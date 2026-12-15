@@ -106,8 +106,8 @@ Token Lexer::identifier() {
 		advance();
 	}
 
-	auto it = KEYWORDS.find(text);
-	if (it != KEYWORDS.end()) {
+	auto it = keywords().find(text);
+	if (it != keywords().end()) {
 		return {it->second, text, start_line, start_column};
 	}
 	return {TokenType::IDENT, text, start_line, start_column};

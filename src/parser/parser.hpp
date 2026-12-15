@@ -91,6 +91,6 @@ private:
 	bool match(TokenType type);
 	static bool isType(TokenType type);
 	static bool isLiteral(TokenType type);
-	bool expect(TokenType type) const;
+	[[nodiscard]] bool expect(TokenType type) const;
 };
 } // namespace frontend

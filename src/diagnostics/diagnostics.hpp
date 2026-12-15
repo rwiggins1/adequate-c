@@ -1,11 +1,12 @@
 #pragma once
+#include <cstdint>
 #include <iostream>
 #include <string>
 #include <vector>
 
 namespace frontend {
 
-enum class ErrorPhase { LEXER, PARSER, SEMANTIC, CODEGEN };
+enum class ErrorPhase : std::uint8_t { LEXER, PARSER, SEMANTIC, CODEGEN };
 
 struct CompilerError {
 	ErrorPhase phase;

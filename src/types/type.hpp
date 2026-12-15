@@ -8,6 +8,10 @@ namespace frontend::types {
 class Type {
 public:
 	virtual ~Type() = default;
+	Type(const Type &) = delete;
+	Type &operator=(const Type &) = delete;
+	Type(Type &&) = delete;
+	Type &operator=(Type &&) = delete;
 
 	[[nodiscard]] virtual std::string toString() const = 0;
 	[[nodiscard]] virtual bool equals(const Type *other) const = 0;
@@ -124,7 +128,7 @@ class StructType : public Type {
 	std::string name;
 
 public:
-	StructType(std::string n) : name(std::move(n)) {}
+	explicit StructType(std::string n) : name(std::move(n)) {}
 
 	[[nodiscard]] std::string toString() const override {
 		return "struct " + name;
@@ -143,7 +147,8 @@ class ConstType : public Type {
 	std::unique_ptr<Type> innerType;
 
 public:
-	ConstType(std::unique_ptr<Type> inner) : innerType(std::move(inner)) {}
+	explicit ConstType(std::unique_ptr<Type> inner)
+	    : innerType(std::move(inner)) {}
 
 	[[nodiscard]] Type *getInnerType() const { return innerType.get(); }
 
@@ -164,7 +169,8 @@ class StaticType : public Type {
 	std::unique_ptr<Type> innerType;
 
 public:
-	StaticType(std::unique_ptr<Type> inner) : innerType(std::move(inner)) {}
+	explicit StaticType(std::unique_ptr<Type> inner)
+	    : innerType(std::move(inner)) {}
 
 	[[nodiscard]] Type *getInnerType() const { return innerType.get(); }
 
