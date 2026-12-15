@@ -21,6 +21,31 @@ jobs:
     - name: Run Tests
       run: make test-all
 
+  # `build` covers GCC without optimization; these add a second compiler and an
+  # optimized build, where asserts are compiled out
+  compilers:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - { name: gcc-release, cxx: g++, build_type: Release }
+        - { name: clang-debug, cxx: clang++, build_type: Debug }
+    env:
+      CXX: ${{ matrix.cxx }}
+      CMAKE_BUILD_TYPE: ${{ matrix.build_type }}
+      CXXFLAGS: -Werror
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build project
+      run: make build
+
+    - name: Run Tests
+      run: make test-all
+
   sanitize:
     runs-on: ubuntu-latest
 
