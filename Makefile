@@ -48,10 +48,10 @@ run: build
 	@echo "----------------------------"
 	@./$(BUILD_DIR)/$(EXECUTABLE) $(ARGS) $(FILE)
 
-# Lint code with clang-tidy
+# Lint code with clang-tidy; any warning fails the target (CI runs this)
 lint:
 	@echo "Running clang-tidy on source files..."
-	@find $(SRC_DIR) -name "*.cpp" -o -name "*.hpp" | xargs -P$(shell nproc) -n1 clang-tidy -p $(BUILD_DIR)
+	@find $(SRC_DIR) -name "*.cpp" -o -name "*.hpp" | xargs -P$(shell nproc) -n1 clang-tidy -p $(BUILD_DIR) --warnings-as-errors='*'
 	@echo "Lint complete!"
 
 # Test lexer (runs against $(DIR), default $(BUILD_DIR))
