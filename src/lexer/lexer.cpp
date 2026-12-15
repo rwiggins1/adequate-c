@@ -1,10 +1,13 @@
 #include "lexer.hpp"
 #include "diagnostics/diagnostics.hpp"
 #include "token.hpp"
+#include <array>
 #include <cctype>
 #include <cstddef>
 #include <iterator>
 #include <string>
+#include <string_view>
+#include <utility>
 
 namespace frontend {
 Lexer::Lexer(std::string src, ErrorReporter &errors)
@@ -218,11 +221,63 @@ Token Lexer::makeToken(TokenType type, const std::string &lexme,
 	return token;
 }
 
+namespace {
+// Operators and delimiters. Longer ones come first so the first match is the
+// longest (">>=" before ">>" before ">").
+constexpr auto PUNCTUATORS =
+    std::to_array<std::pair<std::string_view, TokenType>>({
+	{"<<=", TokenType::LESS_LESS_EQUAL},
+	{">>=", TokenType::GREATER_GREATER_EQUAL},
+	{"++", TokenType::PLUS_PLUS},
+	{"+=", TokenType::PLUS_EQUAL},
+	{"--", TokenType::MINUS_MINUS},
+	{"-=", TokenType::MINUS_EQUAL},
+	{"->", TokenType::ARROW},
+	{"*=", TokenType::STAR_EQUAL},
+	{"/=", TokenType::SLASH_EQUAL},
+	{"%=", TokenType::PERCENT_EQUAL},
+	{"==", TokenType::EQUAL_EQUAL},
+	{"!=", TokenType::EXCLAMATION_EQUAL},
+	{">=", TokenType::GREATER_EQUAL},
+	{">>", TokenType::GREATER_GREATER},
+	{"<=", TokenType::LESS_EQUAL},
+	{"<<", TokenType::LESS_LESS},
+	{"&&", TokenType::AMPERSAND_AMPERSAND},
+	{"&=", TokenType::AMPERSAND_EQUAL},
+	{"||", TokenType::PIPE_PIPE},
+	{"|=", TokenType::PIPE_EQUAL},
+	{"^=", TokenType::CARET_EQUAL},
+	{"::", TokenType::COLON_COLON},
+	{"+", TokenType::PLUS},
+	{"-", TokenType::MINUS},
+	{"*", TokenType::STAR},
+	{"/", TokenType::SLASH},
+	{"%", TokenType::PERCENT},
+	{"=", TokenType::EQUAL},
+	{"!", TokenType::EXCLAMATION},
+	{">", TokenType::GREATER},
+	{"<", TokenType::LESS},
+	{"&", TokenType::AMPERSAND},
+	{"|", TokenType::PIPE},
+	{"^", TokenType::CARET},
+	{"~", TokenType::TILDE},
+	{"@", TokenType::AT},
+	{".", TokenType::DOT},
+	{"?", TokenType::QUESTION},
+	{":", TokenType::COLON},
+	{";", TokenType::SEMICOLON},
+	{",", TokenType::COMMA},
+	{"[", TokenType::LBRACKET},
+	{"]", TokenType::RBRACKET},
+	{"(", TokenType::LPAREN},
+	{")", TokenType::RPAREN},
+	{"{", TokenType::LBRACE},
+	{"}", TokenType::RBRACE},
+    });
+} // namespace
+
 // Tokenizer
 Token Lexer::tokenize() {
-	size_t start_line = line;
-	size_t start_column = column;
-
 	if (std::isalpha(static_cast<unsigned char>(current)) != 0) {
 		return identifier();
 	}
@@ -239,175 +294,26 @@ Token Lexer::tokenize() {
 		return stringLit();
 	}
 
-	switch (current) {
-	// Operators
-	case '+':
-		advance();
-		if (current == '+') {
-			return makeToken(TokenType::PLUS_PLUS, "++",
-					 start_column);
-		}
-		if (current == '=') {
-			return makeToken(TokenType::PLUS_EQUAL,
-					 "+=", start_column);
-		}
-		return {TokenType::PLUS, "+", start_line, start_column};
-	case '-':
-		advance();
-		if (current == '-') {
-			return makeToken(TokenType::MINUS_MINUS, "--",
-					 start_column);
-		}
-		if (current == '=') {
-			return makeToken(TokenType::MINUS_EQUAL,
-					 "-=", start_column);
-		}
-		if (current == '>') {
-			return makeToken(TokenType::ARROW, "->", start_column);
-		}
-		return {TokenType::MINUS, "-", start_line, start_column};
-	case '*':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::STAR_EQUAL,
-					 "*=", start_column);
-		}
-		return {TokenType::STAR, "*", start_line, start_column};
-	case '/':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::SLASH_EQUAL,
-					 "/=", start_column);
-		}
-		return {TokenType::SLASH, "/", start_line, start_column};
-	case '%':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::PERCENT_EQUAL,
-					 "%=", start_column);
-		}
-		return {TokenType::PERCENT, "%", start_line, start_column};
-	case '=':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::EQUAL_EQUAL,
-					 "==", start_column);
-		}
-		return {TokenType::EQUAL, "=", start_line, start_column};
-	case '!':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::EXCLAMATION_EQUAL,
-					 "!=", start_column);
-		}
-		return {TokenType::EXCLAMATION, "!", start_line, start_column};
-	case '>':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::GREATER_EQUAL,
-					 ">=", start_column);
-		}
-		if (current == '>') {
-			advance();
-			if (current == '=') {
-				return makeToken(
-				    TokenType::GREATER_GREATER_EQUAL,
-				    ">>=", start_column);
+	const std::string_view rest = std::string_view(source).substr(position);
+	for (const auto &[text, type] : PUNCTUATORS) {
+		if (rest.starts_with(text)) {
+			Token token(type, std::string(text), line, column);
+			for (size_t i = 0; i < text.size(); ++i) {
+				advance();
 			}
-			return {TokenType::GREATER_GREATER, ">>", start_line,
-				start_column};
+			return token;
 		}
-		return {TokenType::GREATER, ">", start_line, start_column};
-	case '<':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::LESS_EQUAL,
-					 "<=", start_column);
-		}
-		if (current == '<') {
-			advance();
-			if (current == '=') {
-				return makeToken(TokenType::LESS_LESS_EQUAL,
-						 "<<=", start_column);
-			}
-			return {TokenType::LESS_LESS, "<<", start_line,
-				start_column};
-		}
-		return {TokenType::LESS, "<", start_line, start_column};
-	case '&':
-		advance();
-		if (current == '&') {
-			return makeToken(TokenType::AMPERSAND_AMPERSAND, "&&",
-					 start_column);
-		}
-		if (current == '=') {
-			return makeToken(TokenType::AMPERSAND_EQUAL,
-					 "&=", start_column);
-		}
-		return {TokenType::AMPERSAND, "&", start_line, start_column};
-	case '|':
-		advance();
-		if (current == '|') {
-			return makeToken(TokenType::PIPE_PIPE, "||",
-					 start_column);
-		}
-		if (current == '=') {
-			return makeToken(TokenType::PIPE_EQUAL,
-					 "|=", start_column);
-		}
-		return {TokenType::PIPE, "|", start_line, start_column};
-	case '^':
-		advance();
-		if (current == '=') {
-			return makeToken(TokenType::CARET_EQUAL,
-					 "^=", start_column);
-		}
-		return {TokenType::CARET, "^", start_line, start_column};
-	case '~':
-		return makeToken(TokenType::TILDE, "~", start_column);
-	case '@':
-		return makeToken(TokenType::AT, "@", start_column);
-	case '.':
-		return makeToken(TokenType::DOT, ".", start_column);
-	case '?':
-		return makeToken(TokenType::QUESTION, "?", start_column);
-	// Delimiters
-	case ':':
-		advance();
-		if (current == ':') {
-			return makeToken(TokenType::COLON_COLON,
-					 "::", start_column);
-		}
-		return {TokenType::COLON, ":", start_line, start_column};
-	case ';':
-		return makeToken(TokenType::SEMICOLON, ";", start_column);
-	case ',':
-		return makeToken(TokenType::COMMA, ",", start_column);
-	case '[':
-		return makeToken(TokenType::LBRACKET, "[", start_column);
-	case ']':
-		return makeToken(TokenType::RBRACKET, "]", start_column);
-	case '(':
-		return makeToken(TokenType::LPAREN, "(", start_column);
-	case ')':
-		return makeToken(TokenType::RPAREN, ")", start_column);
-	case '{':
-		return makeToken(TokenType::LBRACE, "{", start_column);
-	case '}':
-		return makeToken(TokenType::RBRACE, "}", start_column);
-	default:
-		errors.error("unexpected character '" +
-				 std::string(1, current) + "'",
-			     line, column, ErrorPhase::LEXER);
-		return makeToken(TokenType::INVALID, std::string(1, current),
-				 start_column);
 	}
+
+	errors.error("unexpected character '" + std::string(1, current) + "'",
+		     line, column, ErrorPhase::LEXER);
+	return makeToken(TokenType::INVALID, std::string(1, current), column);
 }
 
 Token Lexer::get() {
 	skipTrivia();
 	if (position >= src_length) {
-		return {TokenType::T_EOF, "\0", line, column};
+		return {TokenType::T_EOF, "", line, column};
 	}
 	return tokenize();
 }
