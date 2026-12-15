@@ -11,6 +11,11 @@ namespace frontend::ast {
 class ASTPrinter final : public ASTVisitor {
 public:
 	explicit ASTPrinter(std::ostream &out = std::cout) : out(out) {}
+	~ASTPrinter() override = default;
+	ASTPrinter(const ASTPrinter &) = delete;
+	ASTPrinter &operator=(const ASTPrinter &) = delete;
+	ASTPrinter(ASTPrinter &&) = delete;
+	ASTPrinter &operator=(ASTPrinter &&) = delete;
 
 	void print(ASTNode &node) { node.accept(*this); }
 

@@ -15,6 +15,11 @@ namespace frontend {
 class Parser {
 public:
 	explicit Parser(Lexer &lex, ErrorReporter &errors);
+	~Parser() = default;
+	Parser(const Parser &) = delete;
+	Parser &operator=(const Parser &) = delete;
+	Parser(Parser &&) = delete;
+	Parser &operator=(Parser &&) = delete;
 
 	std::unique_ptr<ast::ExprAST> parseLiteral();
 	std::optional<ast::QualifiedName> parseQualifiedName();
@@ -26,13 +31,13 @@ public:
 
 	std::vector<std::unique_ptr<ast::ExprAST>> parseArgList();
 	std::vector<std::unique_ptr<ast::ExprAST>>
-	    parseArgListTail(std::unique_ptr<ast::ExprAST>);
+	    parseArgListTail(std::unique_ptr<ast::ExprAST> /*expr*/);
 
 	std::unique_ptr<ast::ExprAST> parseUnaryExpr();
 	std::unique_ptr<ast::ExprAST> parseVarExpr();
 	std::unique_ptr<ast::ExprAST> parsePostfixExpr();
-	std::unique_ptr<ast::ExprAST>
-	    parsePostfixExprTail(std::unique_ptr<ast::ExprAST>);
+	std::unique_ptr<ast::ExprAST> parsePostfixExprTail(
+	    std::unique_ptr<ast::ExprAST> /*primary_expr*/);
 
 	std::unique_ptr<ast::ExprAST> parsePrimaryExpr();
 
@@ -49,9 +54,9 @@ public:
 
 	std::unique_ptr<ast::ExprAST> parseExpression();
 	std::unique_ptr<ast::ExprAST>
-	    parseExpressionTail(std::unique_ptr<ast::ExprAST>);
+	    parseExpressionTail(std::unique_ptr<ast::ExprAST> /*lhs*/);
 
-	std::unique_ptr<ast::DeclAST> parseVarDecl();
+	std::unique_ptr<ast::VariableDeclarationAST> parseVarDecl();
 	std::unique_ptr<ast::StmtAST> parseContinueStmt();
 	std::unique_ptr<ast::StmtAST> parseBreakStmt();
 	std::unique_ptr<ast::StmtAST> parseReturnStmt();
@@ -72,7 +77,7 @@ public:
 	std::vector<std::pair<std::unique_ptr<types::Type>, std::string>>
 	parseParamList();
 	std::unique_ptr<ast::PrototypeAST> parseProto();
-	std::unique_ptr<ast::DeclAST> parseFunc();
+	std::unique_ptr<ast::FunctionAST> parseFunc();
 
 	std::unique_ptr<ast::DeclAST> parseStruct();
 	std::unique_ptr<ast::DeclAST> parseNamespace();
@@ -91,6 +96,6 @@ private:
 	bool match(TokenType type);
 	static bool isType(TokenType type);
 	static bool isLiteral(TokenType type);
-	bool expect(TokenType type);
+	[[nodiscard]] bool expect(TokenType type) const;
 };
 } // namespace frontend

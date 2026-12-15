@@ -15,6 +15,8 @@ jobs:
 
     - name: Build project
       run: make build
+      env:
+        CXXFLAGS: -Werror
 
     - name: Run Tests
       run: make test-all
@@ -27,3 +29,18 @@ jobs:
 
     - name: Build and run tests with ASan/UBSan
       run: make sanitize
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install clang-tidy
+      run: pipx install clang-tidy==23.1.6
+
+    - name: Generate compile_commands.json
+      run: cmake -B build
+
+    - name: Run clang-tidy
+      run: make lint

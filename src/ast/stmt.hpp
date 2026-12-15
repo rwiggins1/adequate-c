@@ -12,7 +12,7 @@ class BlockStmtAST : public StmtAST {
 	std::vector<std::unique_ptr<StmtAST>> statements;
 
 public:
-	BlockStmtAST(std::vector<std::unique_ptr<StmtAST>> stmts = {});
+	explicit BlockStmtAST(std::vector<std::unique_ptr<StmtAST>> stmts = {});
 	[[nodiscard]] const std::vector<std::unique_ptr<StmtAST>> &
 	getStmts() const {
 		return statements;
@@ -24,7 +24,7 @@ class ReturnStmtAST : public StmtAST {
 	std::unique_ptr<ExprAST> value;
 
 public:
-	ReturnStmtAST(std::unique_ptr<ExprAST> value = nullptr);
+	explicit ReturnStmtAST(std::unique_ptr<ExprAST> value = nullptr);
 	[[nodiscard]] ExprAST *getValue() const { return value.get(); }
 	void accept(ASTVisitor &v) override { v.visit(*this); }
 };

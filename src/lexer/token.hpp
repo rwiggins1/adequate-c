@@ -101,7 +101,7 @@ enum class TokenType : std::uint8_t {
 
 	// Special
 	T_EOF,
-	INVALID
+	INVALID,
 };
 
 struct Token {

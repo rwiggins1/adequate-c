@@ -1,11 +1,12 @@
 #pragma once
+#include <cstdint>
 #include <iostream>
 #include <string>
 #include <vector>
 
 namespace frontend {
 
-enum class ErrorPhase { LEXER, PARSER, SEMANTIC, CODEGEN };
+enum class ErrorPhase : std::uint8_t { LEXER, PARSER, SEMANTIC, CODEGEN };
 
 struct CompilerError {
 	ErrorPhase phase;
@@ -46,9 +47,9 @@ public:
 		warningCount++;
 	}
 
-	bool hasErrors() const { return errorCount > 0; }
-	size_t getErrorCount() const { return errorCount; }
-	size_t getWarningCount() const { return warningCount; }
+	[[nodiscard]] bool hasErrors() const { return errorCount > 0; }
+	[[nodiscard]] size_t getErrorCount() const { return errorCount; }
+	[[nodiscard]] size_t getWarningCount() const { return warningCount; }
 
 	void printAll() const {
 		for (const auto &err : errors) {
@@ -83,7 +84,9 @@ public:
 		}
 	}
 
-	const std::vector<CompilerError> &getErrors() const { return errors; }
+	[[nodiscard]] const std::vector<CompilerError> &getErrors() const {
+		return errors;
+	}
 
 	void clear() {
 		errors.clear();

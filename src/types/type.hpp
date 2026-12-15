@@ -8,6 +8,10 @@ namespace frontend::types {
 class Type {
 public:
 	virtual ~Type() = default;
+	Type(const Type &) = delete;
+	Type &operator=(const Type &) = delete;
+	Type(Type &&) = delete;
+	Type &operator=(Type &&) = delete;
 
 	[[nodiscard]] virtual std::string toString() const = 0;
 	[[nodiscard]] virtual bool equals(const Type *other) const = 0;
@@ -110,8 +114,8 @@ public:
 	[[nodiscard]] Type *getElementType() const { return elementType.get(); }
 	[[nodiscard]] size_t getSize() const { return size; }
 	bool equals(const Type *other) const override {
-		auto arr = dynamic_cast<const ArrayType *>(other);
-		if (!arr) {
+		const auto *arr = dynamic_cast<const ArrayType *>(other);
+		if (arr == nullptr) {
 			return false;
 		}
 		return size == arr->size &&
@@ -124,15 +128,15 @@ class StructType : public Type {
 	std::string name;
 
 public:
-	StructType(std::string n) : name(std::move(n)) {}
+	explicit StructType(std::string n) : name(std::move(n)) {}
 
 	[[nodiscard]] std::string toString() const override {
 		return "struct " + name;
 	}
 
 	bool equals(const Type *other) const override {
-		auto s = dynamic_cast<const StructType *>(other);
-		return s && s->name == name;
+		const auto *s = dynamic_cast<const StructType *>(other);
+		return (s != nullptr) && s->name == name;
 	}
 	[[nodiscard]] std::string_view getName() const { return name; }
 	[[nodiscard]] bool isPrimitive() const override { return false; }
@@ -143,7 +147,8 @@ class ConstType : public Type {
 	std::unique_ptr<Type> innerType;
 
 public:
-	ConstType(std::unique_ptr<Type> inner) : innerType(std::move(inner)) {}
+	explicit ConstType(std::unique_ptr<Type> inner)
+	    : innerType(std::move(inner)) {}
 
 	[[nodiscard]] Type *getInnerType() const { return innerType.get(); }
 
@@ -152,8 +157,9 @@ public:
 	}
 
 	bool equals(const Type *other) const override {
-		if (auto *constType = dynamic_cast<const ConstType *>(other)) {
-			return innerType->equals(constType->innerType.get());
+		if (const auto *const_type =
+			dynamic_cast<const ConstType *>(other)) {
+			return innerType->equals(const_type->innerType.get());
 		}
 		return false;
 	}
@@ -163,7 +169,8 @@ class StaticType : public Type {
 	std::unique_ptr<Type> innerType;
 
 public:
-	StaticType(std::unique_ptr<Type> inner) : innerType(std::move(inner)) {}
+	explicit StaticType(std::unique_ptr<Type> inner)
+	    : innerType(std::move(inner)) {}
 
 	[[nodiscard]] Type *getInnerType() const { return innerType.get(); }
 
@@ -172,9 +179,9 @@ public:
 	}
 
 	bool equals(const Type *other) const override {
-		if (auto *staticType =
+		if (const auto *static_type =
 			dynamic_cast<const StaticType *>(other)) {
-			return innerType->equals(staticType->innerType.get());
+			return innerType->equals(static_type->innerType.get());
 		}
 		return false;
 	}

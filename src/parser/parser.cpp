@@ -27,7 +27,7 @@ Parser::Parser(Lexer &lex, ErrorReporter &errors)
 
 void Parser::advance() { current = lexer.get(); }
 
-bool Parser::expect(TokenType type) {
+bool Parser::expect(TokenType type) const {
 	if (type != current.type) {
 		std::cerr << "Expected " << static_cast<int>(type)
 			  << " but got " << static_cast<int>(current.type)
@@ -109,8 +109,7 @@ std::unique_ptr<ast::ExprAST> Parser::parseLiteral() {
 		return result;
 	}
 	case TokenType::CHAR_LIT: {
-		std::string temp = current.lexeme;
-		char value = temp[1];
+		char value = current.lexeme.at(1);
 		auto result = std::make_unique<ast::CharLiteralAST>(value);
 		advance();
 		return result;
@@ -750,7 +749,7 @@ Parser::parseExpressionTail(std::unique_ptr<ast::ExprAST> lhs) {
 	return lhs;
 }
 
-std::unique_ptr<ast::DeclAST> Parser::parseVarDecl() {
+std::unique_ptr<ast::VariableDeclarationAST> Parser::parseVarDecl() {
 	if (current.type != TokenType::VAR) {
 		errors.error("Expected 'var' got: " + current.lexeme,
 			     current.line, current.column);
@@ -1320,7 +1319,7 @@ std::unique_ptr<ast::PrototypeAST> Parser::parseProto() {
 	    std::move(*func_name), std::move(params), std::move(return_type));
 }
 
-std::unique_ptr<ast::DeclAST> Parser::parseFunc() {
+std::unique_ptr<ast::FunctionAST> Parser::parseFunc() {
 	assert(current.type == TokenType::FUNC); // no advance
 
 	auto prototype = parseProto();
@@ -1384,18 +1383,14 @@ std::unique_ptr<ast::DeclAST> Parser::parseStruct() {
 			if (field == nullptr) {
 				return nullptr;
 			}
-			fields.push_back(
-			    std::unique_ptr<ast::VariableDeclarationAST>(
-				static_cast<ast::VariableDeclarationAST *>(
-				    field.release())));
+			fields.push_back(std::move(field));
 		}
 		else {
 			auto method = parseFunc();
 			if (method == nullptr) {
 				return nullptr;
 			}
-			methods.push_back(std::unique_ptr<ast::FunctionAST>(
-			    static_cast<ast::FunctionAST *>(method.release())));
+			methods.push_back(std::move(method));
 		}
 	}
 

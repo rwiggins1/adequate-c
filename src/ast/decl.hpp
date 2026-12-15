@@ -106,12 +106,13 @@ class StructAST : public DeclAST {
 	std::vector<std::unique_ptr<FunctionAST>> methods;
 
 public:
-	StructAST(std::string name,
-		  std::vector<std::unique_ptr<VariableDeclarationAST>> fields =
-		      std::vector<std::unique_ptr<VariableDeclarationAST>>{},
+	explicit StructAST(
+	    std::string name,
+	    std::vector<std::unique_ptr<VariableDeclarationAST>> fields =
+		std::vector<std::unique_ptr<VariableDeclarationAST>>{},
 
-		  std::vector<std::unique_ptr<FunctionAST>> methods =
-		      std::vector<std::unique_ptr<FunctionAST>>{});
+	    std::vector<std::unique_ptr<FunctionAST>> methods =
+		std::vector<std::unique_ptr<FunctionAST>>{});
 
 	[[nodiscard]] std::string getName() const { return name; }
 	[[nodiscard]] const std::vector<

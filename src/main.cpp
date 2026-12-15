@@ -3,26 +3,31 @@
 #include "lexer/lexer.hpp"
 #include "parser/parser.hpp"
 
+#include <cstddef>
 #include <fstream>
 #include <iostream>
+#include <ranges>
+#include <span>
 #include <sstream>
 #include <string>
+#include <string_view>
 
 namespace {
 void printUsage() { std::cerr << "usage: adq [--dump-ast] <filename>\n"; }
 } // namespace
 
 int main(int argc, char **argv) {
-	bool dumpAst = false;
+	bool dump_ast = false;
 	const char *filename = nullptr;
 
-	for (int i = 1; i < argc; ++i) {
-		std::string arg = argv[i];
-		if (arg == "--dump-ast") {
-			dumpAst = true;
+	const auto args = std::span(argv, static_cast<std::size_t>(argc)) |
+			  std::views::drop(1);
+	for (const char *arg : args) {
+		if (std::string_view(arg) == "--dump-ast") {
+			dump_ast = true;
 		}
 		else if (filename == nullptr) {
-			filename = argv[i];
+			filename = arg;
 		}
 		else {
 			printUsage();
@@ -56,7 +61,7 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	if (dumpAst) {
+	if (dump_ast) {
 		frontend::ast::ASTPrinter printer(std::cout);
 		printer.print(*program);
 	}
