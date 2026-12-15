@@ -56,7 +56,7 @@ public:
 	std::unique_ptr<ast::ExprAST>
 	    parseExpressionTail(std::unique_ptr<ast::ExprAST> /*lhs*/);
 
-	std::unique_ptr<ast::DeclAST> parseVarDecl();
+	std::unique_ptr<ast::VariableDeclarationAST> parseVarDecl();
 	std::unique_ptr<ast::StmtAST> parseContinueStmt();
 	std::unique_ptr<ast::StmtAST> parseBreakStmt();
 	std::unique_ptr<ast::StmtAST> parseReturnStmt();
@@ -77,7 +77,7 @@ public:
 	std::vector<std::pair<std::unique_ptr<types::Type>, std::string>>
 	parseParamList();
 	std::unique_ptr<ast::PrototypeAST> parseProto();
-	std::unique_ptr<ast::DeclAST> parseFunc();
+	std::unique_ptr<ast::FunctionAST> parseFunc();
 
 	std::unique_ptr<ast::DeclAST> parseStruct();
 	std::unique_ptr<ast::DeclAST> parseNamespace();

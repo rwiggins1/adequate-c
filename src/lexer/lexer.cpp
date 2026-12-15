@@ -14,7 +14,7 @@ namespace frontend {
 Lexer::Lexer(std::string src, ErrorReporter &errors)
     : source(std::move(src)), errors(errors), src_length(source.length()),
 
-      current(source.empty() ? '\0' : source[0]) {}
+      current(source.empty() ? '\0' : source.at(0)) {}
 
 void Lexer::advance() noexcept {
 	if (current == '\n') {
@@ -26,11 +26,11 @@ void Lexer::advance() noexcept {
 	}
 
 	position++;
-	current = (position < src_length) ? source[position] : '\0';
+	current = (position < src_length) ? source.at(position) : '\0';
 }
 
 char Lexer::peekNext() noexcept {
-	return (position < src_length) ? source[position + 1] : '\0';
+	return (position + 1 < src_length) ? source.at(position + 1) : '\0';
 }
 
 void Lexer::skipWhitespace() noexcept {

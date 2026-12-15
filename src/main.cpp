@@ -3,10 +3,14 @@
 #include "lexer/lexer.hpp"
 #include "parser/parser.hpp"
 
+#include <cstddef>
 #include <fstream>
 #include <iostream>
+#include <ranges>
+#include <span>
 #include <sstream>
 #include <string>
+#include <string_view>
 
 namespace {
 void printUsage() { std::cerr << "usage: adq [--dump-ast] <filename>\n"; }
@@ -16,13 +20,13 @@ int main(int argc, char **argv) {
 	bool dump_ast = false;
 	const char *filename = nullptr;
 
-	for (int i = 1; i < argc; ++i) {
-		std::string arg = argv[i];
-		if (arg == "--dump-ast") {
+	for (const char *arg : std::span(argv, static_cast<std::size_t>(argc)) |
+				   std::views::drop(1)) {
+		if (std::string_view(arg) == "--dump-ast") {
 			dump_ast = true;
 		}
 		else if (filename == nullptr) {
-			filename = argv[i];
+			filename = arg;
 		}
 		else {
 			printUsage();
