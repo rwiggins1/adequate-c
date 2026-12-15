@@ -15,6 +15,11 @@ namespace frontend {
 class Parser {
 public:
 	explicit Parser(Lexer &lex, ErrorReporter &errors);
+	~Parser() = default;
+	Parser(const Parser &) = delete;
+	Parser &operator=(const Parser &) = delete;
+	Parser(Parser &&) = delete;
+	Parser &operator=(Parser &&) = delete;
 
 	std::unique_ptr<ast::ExprAST> parseLiteral();
 	std::optional<ast::QualifiedName> parseQualifiedName();

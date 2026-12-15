@@ -77,6 +77,11 @@ private:
 
 public:
 	Lexer(std::string src, ErrorReporter &errors);
+	~Lexer() = default;
+	Lexer(const Lexer &) = delete;
+	Lexer &operator=(const Lexer &) = delete;
+	Lexer(Lexer &&) = delete;
+	Lexer &operator=(Lexer &&) = delete;
 
 	Token peek();
 	Token get();
