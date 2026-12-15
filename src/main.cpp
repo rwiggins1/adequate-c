@@ -20,8 +20,9 @@ int main(int argc, char **argv) {
 	bool dump_ast = false;
 	const char *filename = nullptr;
 
-	for (const char *arg : std::span(argv, static_cast<std::size_t>(argc)) |
-				   std::views::drop(1)) {
+	const auto args = std::span(argv, static_cast<std::size_t>(argc)) |
+			  std::views::drop(1);
+	for (const char *arg : args) {
 		if (std::string_view(arg) == "--dump-ast") {
 			dump_ast = true;
 		}
