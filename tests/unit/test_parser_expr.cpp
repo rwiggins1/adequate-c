@@ -497,6 +497,20 @@ TEST(ParserExpr, PostfixCall) {
 	EXPECT_FALSE(errors.hasErrors());
 }
 
+TEST(ParserExpr, PostfixCallNoArgs) {
+	ErrorReporter errors;
+	auto expr = parseExpr("f();", errors);
+
+	auto *call = expectNode<CallExprAST>(expr.get());
+	ASSERT_NE(call, nullptr);
+
+	auto *callee = expectNode<VariableExprAST>(call->getCallee());
+	ASSERT_NE(callee, nullptr);
+	EXPECT_EQ(callee->getName(), "f");
+	EXPECT_TRUE(call->getArgs().empty());
+	EXPECT_FALSE(errors.hasErrors());
+}
+
 TEST(ParserExpr, QualifiedVariable) {
 	ErrorReporter errors;
 	auto expr = parseExpr("math::pi;", errors);
@@ -585,14 +599,31 @@ TEST(ParserExpr, PostfixIncrementDecrement) {
 TEST(ParserExpr, PostfixSubscriptAndMemberAccess) {
 	{
 		ErrorReporter errors;
-		auto expr = parseExpr("a[1];", errors);
-		EXPECT_NE(expr, nullptr);
+		// The trailing "+ 2" checks that the ']' is consumed
+		auto expr = parseExpr("a[1] + 2;", errors);
+		auto *add = expectNode<BinaryExprAST>(expr.get());
+		ASSERT_NE(add, nullptr);
+
+		auto *subscript = expectNode<IndexExprAST>(add->getLhs());
+		ASSERT_NE(subscript, nullptr);
+		auto *base = expectNode<VariableExprAST>(subscript->getBase());
+		ASSERT_NE(base, nullptr);
+		EXPECT_EQ(base->getName(), "a");
+		auto *index =
+		    expectNode<IntegerLiteralAST>(subscript->getIndex());
+		ASSERT_NE(index, nullptr);
+		EXPECT_EQ(index->getValue(), 1);
 		EXPECT_FALSE(errors.hasErrors());
 	}
 	{
 		ErrorReporter errors;
 		auto expr = parseExpr("p.x;", errors);
-		EXPECT_NE(expr, nullptr);
+		auto *member = expectNode<MemberExprAST>(expr.get());
+		ASSERT_NE(member, nullptr);
+		EXPECT_EQ(member->getMember(), "x");
+		auto *object = expectNode<VariableExprAST>(member->getObject());
+		ASSERT_NE(object, nullptr);
+		EXPECT_EQ(object->getName(), "p");
 		EXPECT_FALSE(errors.hasErrors());
 	}
 	{
@@ -600,6 +631,15 @@ TEST(ParserExpr, PostfixSubscriptAndMemberAccess) {
 		auto expr = parseExpr("math::add;", errors);
 		EXPECT_NE(expr, nullptr);
 		EXPECT_FALSE(errors.hasErrors());
+	}
+}
+
+TEST(ParserExpr, PostfixSubscriptAndMemberAccessErrors) {
+	for (const std::string src : {"a[];", "a[1;", "p.;", "p.1;"}) {
+		ErrorReporter errors;
+		auto expr = parseExpr(src, errors);
+		EXPECT_EQ(expr, nullptr) << src;
+		EXPECT_TRUE(errors.hasErrors()) << src;
 	}
 }
 

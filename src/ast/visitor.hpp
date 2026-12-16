@@ -13,6 +13,8 @@ class BinaryExprAST;
 class TernaryExprAST;
 class VariableExprAST;
 class CallExprAST;
+class IndexExprAST;
+class MemberExprAST;
 
 // Statements
 class BlockStmtAST;
@@ -53,6 +55,8 @@ public:
 	virtual void visit(TernaryExprAST &node) = 0;
 	virtual void visit(VariableExprAST &node) = 0;
 	virtual void visit(CallExprAST &node) = 0;
+	virtual void visit(IndexExprAST &node) = 0;
+	virtual void visit(MemberExprAST &node) = 0;
 
 	// Statements
 	virtual void visit(BlockStmtAST &node) = 0;

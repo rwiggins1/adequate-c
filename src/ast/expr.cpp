@@ -34,4 +34,12 @@ VariableExprAST::VariableExprAST(QualifiedName name) : name(std::move(name)) {}
 CallExprAST::CallExprAST(std::unique_ptr<ExprAST> callee,
 			 std::vector<std::unique_ptr<ExprAST>> args)
     : callee(std::move(callee)), args(std::move(args)) {}
+
+IndexExprAST::IndexExprAST(std::unique_ptr<ExprAST> base,
+			   std::unique_ptr<ExprAST> index)
+    : base(std::move(base)), index(std::move(index)) {}
+
+MemberExprAST::MemberExprAST(std::unique_ptr<ExprAST> object,
+			     std::string member)
+    : object(std::move(object)), member(std::move(member)) {}
 } // namespace frontend::ast
