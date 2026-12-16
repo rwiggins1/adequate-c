@@ -186,6 +186,17 @@ void ASTPrinter::visit(CallExprAST &node) {
 	}
 }
 
+void ASTPrinter::visit(IndexExprAST &node) {
+	line() << "IndexExpr\n";
+	child(node.getBase());
+	child(node.getIndex());
+}
+
+void ASTPrinter::visit(MemberExprAST &node) {
+	line() << "MemberExpr " << node.getMember() << "\n";
+	child(node.getObject());
+}
+
 // Statements
 
 void ASTPrinter::visit(BlockStmtAST &node) {

@@ -30,6 +30,8 @@ public:
 	void visit(TernaryExprAST &node) override;
 	void visit(VariableExprAST &node) override;
 	void visit(CallExprAST &node) override;
+	void visit(IndexExprAST &node) override;
+	void visit(MemberExprAST &node) override;
 
 	// Statements
 	void visit(BlockStmtAST &node) override;

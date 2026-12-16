@@ -309,6 +309,9 @@ Parser::parseArgListTail(std::unique_ptr<ast::ExprAST> expr) {
 }
 
 std::vector<std::unique_ptr<ast::ExprAST>> Parser::parseArgList() {
+	if (current.type == TokenType::RPAREN) {
+		return {};
+	}
 	auto expr = parseExpression();
 	if (expr) {
 		auto arg_list_t = parseArgListTail(std::move(expr));
@@ -324,7 +327,9 @@ Parser::parsePostfixExprTail(std::unique_ptr<ast::ExprAST> primary_expr) {
 		auto expr = parseExpression();
 		if (expr) {
 			if (current.type == TokenType::RBRACKET) {
-				return expr;
+				advance();
+				return std::make_unique<ast::IndexExprAST>(
+				    std::move(primary_expr), std::move(expr));
 			}
 			errors.error("Expected ']' but got " + current.lexeme,
 				     current.line, current.column);
@@ -347,9 +352,13 @@ Parser::parsePostfixExprTail(std::unique_ptr<ast::ExprAST> primary_expr) {
 		if (current.type == TokenType::IDENT) {
 			auto name = std::move(current.lexeme);
 			advance();
-			return std::make_unique<ast::VariableExprAST>(
-			    std::move(name));
+			return std::make_unique<ast::MemberExprAST>(
+			    std::move(primary_expr), std::move(name));
 		}
+		errors.error("Expected identifier after '.' but got " +
+				 current.lexeme,
+			     current.line, current.column);
+		return nullptr;
 	}
 	if (current.type == TokenType::PLUS_PLUS) {
 		advance();

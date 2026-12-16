@@ -161,4 +161,32 @@ public:
 	void accept(ASTVisitor &v) override { v.visit(*this); }
 };
 
+// base[index]
+class IndexExprAST : public ExprAST {
+	std::unique_ptr<ExprAST> base, index;
+
+public:
+	IndexExprAST(std::unique_ptr<ExprAST> base,
+		     std::unique_ptr<ExprAST> index);
+	[[nodiscard]] ExprAST *getBase() const noexcept { return base.get(); }
+	[[nodiscard]] ExprAST *getIndex() const noexcept { return index.get(); }
+	void accept(ASTVisitor &v) override { v.visit(*this); }
+};
+
+// object.member
+class MemberExprAST : public ExprAST {
+	std::unique_ptr<ExprAST> object;
+	std::string member;
+
+public:
+	MemberExprAST(std::unique_ptr<ExprAST> object, std::string member);
+	[[nodiscard]] ExprAST *getObject() const noexcept {
+		return object.get();
+	}
+	[[nodiscard]] const std::string &getMember() const noexcept {
+		return member;
+	}
+	void accept(ASTVisitor &v) override { v.visit(*this); }
+};
+
 } // namespace frontend::ast
