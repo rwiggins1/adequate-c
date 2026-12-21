@@ -86,12 +86,14 @@ add_executable(ast_gtest
     tests/unit/test_parser_expr.cpp
     tests/unit/test_parser_decl.cpp
     tests/unit/test_types.cpp
+    tests/unit/test_symbol_table.cpp
 
     src/ast/expr.cpp
     src/ast/stmt.cpp
     src/ast/decl.cpp
     src/lexer/lexer.cpp
     src/parser/parser.cpp
+    src/semantics/symbol_table.cpp
 )
 target_include_directories(ast_gtest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(ast_gtest GTest::gtest_main)
