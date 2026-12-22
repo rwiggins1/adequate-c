@@ -1,12 +1,11 @@
+#include "../test_helpers.hpp"
 #include "ast/ast.hpp"
 #include "ast/decl.hpp"
 #include "ast/expr.hpp"
-#include "ast/printer.hpp"
 #include "ast/stmt.hpp"
 #include "types/type.hpp"
 #include "gtest/gtest.h"
 #include <memory>
-#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -15,12 +14,6 @@ using namespace frontend::ast;
 using namespace frontend::types;
 
 namespace {
-std::string dump(ASTNode &node) {
-	std::ostringstream out;
-	ASTPrinter(out).print(node);
-	return out.str();
-}
-
 std::unique_ptr<ExprAST> lit(int value) {
 	return std::make_unique<IntegerLiteralAST>(value);
 }

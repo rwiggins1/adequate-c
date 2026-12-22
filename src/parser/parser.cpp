@@ -10,7 +10,6 @@
 #include <charconv>
 #include <cstddef>
 #include <execution>
-#include <iostream>
 #include <limits>
 #include <memory>
 #include <string>
@@ -26,16 +25,6 @@ Parser::Parser(Lexer &lex, ErrorReporter &errors)
     : lexer(lex), current(lexer.get()), errors(errors) {}
 
 void Parser::advance() { current = lexer.get(); }
-
-bool Parser::expect(TokenType type) const {
-	if (type != current.type) {
-		std::cerr << "Expected " << static_cast<int>(type)
-			  << " but got " << static_cast<int>(current.type)
-			  << "\n";
-		return false;
-	}
-	return true;
-}
 
 std::unique_ptr<ast::ExprAST> Parser::parseLiteral() {
 	switch (current.type) {

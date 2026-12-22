@@ -85,6 +85,7 @@ add_executable(ast_gtest
     tests/unit/test_lexer.cpp
     tests/unit/test_parser_expr.cpp
     tests/unit/test_parser_decl.cpp
+    tests/unit/test_parser_stmt.cpp
     tests/unit/test_types.cpp
     tests/unit/test_symbol_table.cpp
     tests/unit/test_printer.cpp
@@ -196,6 +197,8 @@ if(ADQ_ENABLE_COVERAGE)
                     # Drop compiler-made exception paths (throw edges, cleanup-only `}` lines) no test can reach
                     --exclude-throw-branches
                     --exclude-noncode-lines
+                    # A failed assert aborts, so no test can record that branch
+                    --exclude-branches-by-pattern "\\s*assert\\("
                     --print-summary
                     --html-details ${COVERAGE_HTML_DIR}/index.html
                     ${CMAKE_BINARY_DIR}
