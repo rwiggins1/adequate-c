@@ -87,10 +87,12 @@ add_executable(ast_gtest
     tests/unit/test_parser_decl.cpp
     tests/unit/test_types.cpp
     tests/unit/test_symbol_table.cpp
+    tests/unit/test_printer.cpp
 
     src/ast/expr.cpp
     src/ast/stmt.cpp
     src/ast/decl.cpp
+    src/ast/printer.cpp
     src/lexer/lexer.cpp
     src/parser/parser.cpp
     src/semantics/symbol_table.cpp
@@ -174,6 +176,9 @@ if(ADQ_ENABLE_COVERAGE)
                     --root ${CMAKE_SOURCE_DIR}
                     --filter ${CMAKE_SOURCE_DIR}/src/
                     --exclude-unreachable-branches
+                    # Drop compiler-made exception paths (throw edges, cleanup-only `}` lines) no test can reach
+                    --exclude-throw-branches
+                    --exclude-noncode-lines
                     --print-summary
                     --html-details ${COVERAGE_HTML_DIR}/index.html
                     ${CMAKE_BINARY_DIR}
