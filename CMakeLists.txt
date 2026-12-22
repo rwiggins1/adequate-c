@@ -118,6 +118,23 @@ include(GoogleTest)
 gtest_discover_tests(ast_gtest)
 gtest_discover_tests(integration_gtest)
 
+# CLI tests: run adq itself to exercise main.cpp
+set(CLI_INPUT ${CMAKE_SOURCE_DIR}/tests/input/cli)
+add_test(NAME cli.Compiles COMMAND adequatec ${CLI_INPUT}/valid.adq)
+add_test(NAME cli.DumpAst COMMAND adequatec --dump-ast ${CLI_INPUT}/valid.adq)
+add_test(NAME cli.NoArgs COMMAND adequatec)
+add_test(NAME cli.TooManyFiles COMMAND adequatec a.adq b.adq)
+add_test(NAME cli.MissingFile COMMAND adequatec ${CLI_INPUT}/missing.adq)
+add_test(NAME cli.ParseError COMMAND adequatec ${CLI_INPUT}/parse_error.adq)
+# Parses to a full tree but still reports an error
+add_test(NAME cli.OutOfRangeLiteral COMMAND adequatec ${CLI_INPUT}/out_of_range.adq)
+# A pass regex replaces the exit-code check, and each message below is only printed on a failing path
+set_tests_properties(cli.DumpAst PROPERTIES PASS_REGULAR_EXPRESSION "^Program\n  FunctionDecl add")
+set_tests_properties(cli.NoArgs cli.TooManyFiles PROPERTIES PASS_REGULAR_EXPRESSION "usage: adq")
+set_tests_properties(cli.MissingFile PROPERTIES PASS_REGULAR_EXPRESSION "cannot open file")
+set_tests_properties(cli.ParseError PROPERTIES PASS_REGULAR_EXPRESSION "error: Expected")
+set_tests_properties(cli.OutOfRangeLiteral PROPERTIES PASS_REGULAR_EXPRESSION "out of range")
+
 # All buildable targets that source/test instrumentation (coverage, sanitizers) applies to
 set(ADQ_ALL_TARGETS adequatec test_lexer test_ast ast_gtest integration_gtest)
 
