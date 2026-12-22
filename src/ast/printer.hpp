@@ -42,7 +42,6 @@ public:
 	void visit(IfStmtAST &node) override;
 	void visit(ForStmtAST &node) override;
 	void visit(WhileStmtAST &node) override;
-	void visit(DoStmtAST &node) override;
 
 	// Declarations
 	void visit(DeclStmtAST &node) override;
