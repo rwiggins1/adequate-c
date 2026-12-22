@@ -59,14 +59,14 @@ test-lexer: $(BUILD_DEP)
 	@echo ""
 	@echo "Testing Lexer:"
 	@echo "=============="
-	@./$(DIR)/$(TEST_LEXER) $(TEST_DIR)/input/lexer/test_keywords.ac
+	@./$(DIR)/$(TEST_LEXER) $(TEST_DIR)/input/lexer/test_keywords.adq
 
 # Test ast (runs against $(DIR), default $(BUILD_DIR))
 test-ast: $(BUILD_DEP)
 	@echo ""
 	@echo "Testing Abstract Syntax Tree:"
 	@echo "=============="
-	@./$(DIR)/$(TEST_AST) $(TEST_DIR)/input/ast/variableDec.ac
+	@./$(DIR)/$(TEST_AST) $(TEST_DIR)/input/ast/variableDec.adq
 
 # Google Tests (runs against $(DIR), default $(BUILD_DIR))
 test-gtest: $(BUILD_DEP)
