@@ -167,6 +167,8 @@ if(ADQ_ENABLE_COVERAGE)
         set(COVERAGE_HTML_DIR ${CMAKE_BINARY_DIR}/coverage)
         add_custom_target(coverage
             COMMAND ${CMAKE_COMMAND} -E make_directory ${COVERAGE_HTML_DIR}
+            # Reset counters: a .gcda from a target ctest never runs (e.g. adq) goes stale on rebuild and breaks gcov
+            COMMAND find ${CMAKE_BINARY_DIR} -name "*.gcda" -delete
             COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
             COMMAND ${GCOVR_EXECUTABLE}
                     --root ${CMAKE_SOURCE_DIR}
