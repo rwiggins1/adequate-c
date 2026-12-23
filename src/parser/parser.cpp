@@ -359,39 +359,7 @@ Parser::parsePostfixExprTail(std::unique_ptr<ast::ExprAST> primary_expr) {
 		return std::make_unique<ast::UnaryExprAST>(
 		    ast::UnaryOp::POST_DECREMENT, std::move(primary_expr));
 	}
-	switch (current.type) {
-	case TokenType::STAR:
-	case TokenType::SLASH:
-	case TokenType::PERCENT:
-	case TokenType::PLUS:
-	case TokenType::MINUS:
-	case TokenType::LESS_LESS:
-	case TokenType::GREATER_GREATER:
-	case TokenType::LESS:
-	case TokenType::GREATER:
-	case TokenType::LESS_EQUAL:
-	case TokenType::GREATER_EQUAL:
-	case TokenType::EQUAL_EQUAL:
-	case TokenType::EXCLAMATION_EQUAL:
-	case TokenType::AMPERSAND:
-	case TokenType::CARET:
-	case TokenType::PIPE:
-	case TokenType::AMPERSAND_AMPERSAND:
-	case TokenType::PIPE_PIPE:
-	case TokenType::QUESTION:
-	case TokenType::COLON:
-	case TokenType::COMMA:
-	case TokenType::RBRACKET:
-	case TokenType::RPAREN:
-	case TokenType::SEMICOLON:
-		return primary_expr;
-	default:
-		errors.error(
-		    "Expected '[', '(', '.', '::', '++', or '--' but got " +
-			current.lexeme,
-		    current.line, current.column);
-		return nullptr;
-	}
+	return primary_expr;
 }
 
 std::unique_ptr<ast::ExprAST> Parser::parsePostfixExpr() {

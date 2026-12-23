@@ -18,8 +18,7 @@ using namespace frontend::ast;
 using namespace frontend::types;
 
 namespace {
-// Note: expressions need a terminator like ';' after them because the
-// postfix follow-set does not include EOF.
+// parseExpression() does not check the token after the expression.
 std::unique_ptr<ExprAST> parseExpr(const std::string &src,
 				   ErrorReporter &errors) {
 	Lexer lexer(src, errors);
