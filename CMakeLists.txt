@@ -89,6 +89,7 @@ add_executable(ast_gtest
     tests/unit/test_types.cpp
     tests/unit/test_symbol_table.cpp
     tests/unit/test_printer.cpp
+    tests/unit/test_diagnostics.cpp
 
     src/ast/expr.cpp
     src/ast/stmt.cpp
@@ -194,6 +195,8 @@ if(ADQ_ENABLE_COVERAGE)
                     --root ${CMAKE_SOURCE_DIR}
                     --filter ${CMAKE_SOURCE_DIR}/src/
                     --exclude-unreachable-branches
+                    # The compiler emits each virtual destructor twice; count the line once
+                    --merge-lines
                     # Drop compiler-made exception paths (throw edges, cleanup-only `}` lines) no test can reach
                     --exclude-throw-branches
                     --exclude-noncode-lines
