@@ -8,6 +8,27 @@
 
 using namespace frontend;
 
+namespace {
+// Overrides only what it must, to check the defaults in Type itself.
+class BareType : public types::Type {
+public:
+	[[nodiscard]] std::string toString() const override { return "bare"; }
+	[[nodiscard]] bool equals(const Type *other) const override {
+		return other == this;
+	}
+};
+} // namespace
+
+TEST(Types, PredicatesDefaultToFalse) {
+	BareType bare;
+
+	EXPECT_FALSE(bare.isPrimitive());
+	EXPECT_FALSE(bare.isArray());
+	EXPECT_FALSE(bare.isStruct());
+	EXPECT_FALSE(bare.isNullable());
+	EXPECT_FALSE(bare.isFunction());
+}
+
 TEST(Types, IntegerType) {
 	auto int_type = std::make_unique<types::IntType>();
 	ASSERT_NE(int_type, nullptr);
@@ -62,6 +83,7 @@ TEST(Types, PrimitiveEquals) {
 	same.emplace_back(std::make_unique<types::VoidType>());
 
 	for (size_t i = 0; i < all.size(); i++) {
+		EXPECT_FALSE(all[i]->equals(nullptr)) << all[i]->toString();
 		for (size_t j = 0; j < all.size(); j++) {
 			EXPECT_EQ(all[i]->equals(same[j].get()), i == j)
 			    << all[i]->toString() << " vs "
@@ -88,6 +110,7 @@ TEST(Types, ArrayType) {
 	EXPECT_FALSE(int3.equals(&int5)) << "same element, different size";
 	EXPECT_FALSE(int3.equals(&bool3)) << "same size, different element";
 	EXPECT_FALSE(int3.equals(&plain_int));
+	EXPECT_FALSE(int3.equals(nullptr));
 }
 
 TEST(Types, StructType) {
@@ -105,6 +128,7 @@ TEST(Types, StructType) {
 	EXPECT_TRUE(point.equals(&point_same));
 	EXPECT_FALSE(point.equals(&other));
 	EXPECT_FALSE(point.equals(&plain_int));
+	EXPECT_FALSE(point.equals(nullptr));
 }
 
 TEST(Types, ConstType) {
@@ -121,6 +145,7 @@ TEST(Types, ConstType) {
 	EXPECT_TRUE(const_int.equals(&const_int_same));
 	EXPECT_FALSE(const_int.equals(&const_bool));
 	EXPECT_FALSE(const_int.equals(&plain_int));
+	EXPECT_FALSE(const_int.equals(nullptr));
 }
 
 TEST(Types, StaticType) {
@@ -137,6 +162,7 @@ TEST(Types, StaticType) {
 	EXPECT_TRUE(static_int.equals(&static_int_same));
 	EXPECT_FALSE(static_int.equals(&static_bool));
 	EXPECT_FALSE(static_int.equals(&plain_int));
+	EXPECT_FALSE(static_int.equals(nullptr));
 }
 
 TEST(Types, NestedQualifiers) {

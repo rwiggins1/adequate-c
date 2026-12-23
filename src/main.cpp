@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
 
 	auto program = parser.parseProgram();
 
-	if (errors.hasErrors() || program == nullptr) {
+	if (program == nullptr || errors.hasErrors()) {
 		errors.printAll();
 		return 1;
 	}

@@ -1,7 +1,12 @@
 #pragma once
 
+#include "ast/ast.hpp"
+#include "ast/printer.hpp"
+#include "diagnostics/diagnostics.hpp"
 #include "gtest/gtest.h"
 #include <concepts>
+#include <sstream>
+#include <string>
 #include <typeinfo>
 
 // Checked downcast for tests: asserts the node is of type T and returns it.
@@ -15,4 +20,19 @@ T *expectNode(U *node) {
 	EXPECT_NE(typed, nullptr)
 	    << "expected node of type " << typeid(T).name();
 	return typed;
+}
+
+// The node's ASTPrinter output, for checking a whole tree at once.
+inline std::string dump(frontend::ast::ASTNode &node) {
+	std::ostringstream out;
+	frontend::ast::ASTPrinter(out).print(node);
+	return out.str();
+}
+
+// Checks that one mistake gave exactly one error, with this exact text.
+inline void expectOnlyError(const frontend::ErrorReporter &errors,
+			    const std::string &message,
+			    const std::string &src) {
+	ASSERT_EQ(errors.getErrorCount(), 1) << src;
+	EXPECT_EQ(errors.getErrors()[0].message, message) << src;
 }

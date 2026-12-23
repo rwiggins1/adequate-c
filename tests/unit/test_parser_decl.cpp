@@ -9,6 +9,8 @@
 #include "gtest/gtest.h"
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 using namespace frontend;
 using namespace frontend::ast;
@@ -214,7 +216,74 @@ std::unique_ptr<ProgramAST> parseProgram(const std::string &src,
 	Parser parser(lexer, errors);
 	return parser.parseProgram();
 }
+
+// Parse a program expected to fail: null result and only the given error.
+void expectProgramError(const std::string &src, const std::string &message) {
+	ErrorReporter errors;
+	EXPECT_EQ(parseProgram(src, errors), nullptr) << src;
+	expectOnlyError(errors, message, src);
+}
 } // namespace
+
+TEST(ParserFunc, ParametersAndBody) {
+	ErrorReporter errors;
+	auto program = parseProgram(
+	    "func add(int a, double b) -> int { return a; }", errors);
+
+	ASSERT_NE(program, nullptr);
+	EXPECT_FALSE(errors.hasErrors());
+	EXPECT_EQ(dump(*program), "Program\n"
+				  "  FunctionDecl add(int a, double b) -> int\n"
+				  "    Block\n"
+				  "      ReturnStmt\n"
+				  "        VariableExpr a\n");
+}
+
+TEST(ParserFunc, PrototypeErrors) {
+	expectProgramError("func () -> int {}",
+			   "Expected function identifier but got: (");
+	expectProgramError("func f int x) -> int {}",
+			   "Expected '(' but got: int");
+	expectProgramError("func f(int a int b) -> int {}",
+			   "Expected ')' but got: int");
+	expectProgramError("func f() int {}", "Expected '->' but got: int");
+	expectProgramError("func f() -> 5 {}",
+			   "Expected primitive type but got 5");
+}
+
+// These also report a follow-on "Expected ')'", so only check the first error.
+TEST(ParserFunc, ParameterErrors) {
+	const std::vector<std::pair<std::string, std::string>> cases = {
+	    {"func f(5) -> int {}", "Expected primitive type but got 5"},
+	    {"func f(int) -> int {}", "Expected parameter name but got: )"},
+	    {"func f(int a, 5) -> int {}", "Expected primitive type but got 5"},
+	    {"func f(int a, int) -> int {}",
+	     "Expected parameter name but got: )"},
+	};
+	for (const auto &[src, message] : cases) {
+		ErrorReporter errors;
+		EXPECT_EQ(parseProgram(src, errors), nullptr) << src;
+		ASSERT_TRUE(errors.hasErrors()) << src;
+		EXPECT_EQ(errors.getErrors()[0].message, message) << src;
+	}
+}
+
+TEST(ParserFunc, BodyErrors) {
+	expectProgramError("func f() -> int return 1;",
+			   "Expected '{' but got: return");
+	expectProgramError("func f() -> int { 5 }",
+			   "Expected statement but got: 5");
+	expectProgramError("func f() -> int {", "Expected '}' but got: ");
+}
+
+TEST(ParserNamespace, Errors) {
+	expectProgramError("namespace {}",
+			   "Expected namespace identifier but got: {");
+	expectProgramError("namespace n func", "Expected '{' but got: func");
+	expectProgramError(
+	    "namespace n { 5 }",
+	    "Expected 'namespace', 'struct', or 'func' but got: 5");
+}
 
 TEST(ParserNamespace, HoldsDeclarations) {
 	ErrorReporter errors;
@@ -339,4 +408,9 @@ TEST(ParserStruct, InvalidFieldPropagatesFailure) {
 
 	EXPECT_EQ(program, nullptr);
 	EXPECT_TRUE(errors.hasErrors());
+}
+
+TEST(ParserStruct, InvalidMethodPropagatesFailure) {
+	expectProgramError("struct Point { func f() -> int { 5 } }",
+			   "Expected statement but got: 5");
 }

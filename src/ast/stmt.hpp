@@ -125,16 +125,4 @@ public:
 	void accept(ASTVisitor &v) override { v.visit(*this); }
 };
 
-class DoStmtAST : public StmtAST {
-	std::unique_ptr<BlockStmtAST> body;
-	std::unique_ptr<ExprAST> condition;
-
-public:
-	DoStmtAST(std::unique_ptr<BlockStmtAST> body,
-		  std::unique_ptr<ExprAST> condition);
-	[[nodiscard]] BlockStmtAST *getBody() const { return body.get(); }
-	[[nodiscard]] ExprAST *getCondition() const { return condition.get(); }
-	void accept(ASTVisitor &v) override { v.visit(*this); }
-};
-
 } // namespace frontend::ast

@@ -219,6 +219,26 @@ TEST(astTest, VarDec) {
 	ASSERT_EQ(var_dec->hasInit(), true);
 }
 
+// Moving hands over the same prototype and body, it doesn't copy them.
+TEST(astTest, FunctionMove) {
+	auto proto = std::make_unique<PrototypeAST>(
+	    "f", std::vector<std::pair<std::unique_ptr<Type>, std::string>>{},
+	    std::make_unique<VoidType>());
+	auto body = std::make_unique<BlockStmtAST>();
+	auto *proto_ptr = proto.get();
+	auto *body_ptr = body.get();
+
+	FunctionAST original(std::move(proto), std::move(body));
+	FunctionAST constructed(std::move(original));
+	EXPECT_EQ(constructed.getProto(), proto_ptr);
+	EXPECT_EQ(constructed.getBody().get(), body_ptr);
+
+	FunctionAST assigned(nullptr, nullptr);
+	assigned = std::move(constructed);
+	EXPECT_EQ(assigned.getProto(), proto_ptr);
+	EXPECT_EQ(assigned.getBody().get(), body_ptr);
+}
+
 TEST(astTest, Comprehensive) {
 	// ========== BUILD ADD FUNCTION ==========
 	auto add_a = std::make_unique<VariableExprAST>("a");

@@ -85,12 +85,16 @@ add_executable(ast_gtest
     tests/unit/test_lexer.cpp
     tests/unit/test_parser_expr.cpp
     tests/unit/test_parser_decl.cpp
+    tests/unit/test_parser_stmt.cpp
     tests/unit/test_types.cpp
     tests/unit/test_symbol_table.cpp
+    tests/unit/test_printer.cpp
+    tests/unit/test_diagnostics.cpp
 
     src/ast/expr.cpp
     src/ast/stmt.cpp
     src/ast/decl.cpp
+    src/ast/printer.cpp
     src/lexer/lexer.cpp
     src/parser/parser.cpp
     src/semantics/symbol_table.cpp
@@ -115,6 +119,23 @@ target_link_libraries(integration_gtest GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(ast_gtest)
 gtest_discover_tests(integration_gtest)
+
+# CLI tests: run adq itself to exercise main.cpp
+set(CLI_INPUT ${CMAKE_SOURCE_DIR}/tests/input/cli)
+add_test(NAME cli.Compiles COMMAND adequatec ${CLI_INPUT}/valid.adq)
+add_test(NAME cli.DumpAst COMMAND adequatec --dump-ast ${CLI_INPUT}/valid.adq)
+add_test(NAME cli.NoArgs COMMAND adequatec)
+add_test(NAME cli.TooManyFiles COMMAND adequatec a.adq b.adq)
+add_test(NAME cli.MissingFile COMMAND adequatec ${CLI_INPUT}/missing.adq)
+add_test(NAME cli.ParseError COMMAND adequatec ${CLI_INPUT}/parse_error.adq)
+# Parses to a full tree but still reports an error
+add_test(NAME cli.OutOfRangeLiteral COMMAND adequatec ${CLI_INPUT}/out_of_range.adq)
+# A pass regex replaces the exit-code check, and each message below is only printed on a failing path
+set_tests_properties(cli.DumpAst PROPERTIES PASS_REGULAR_EXPRESSION "^Program\n  FunctionDecl add")
+set_tests_properties(cli.NoArgs cli.TooManyFiles PROPERTIES PASS_REGULAR_EXPRESSION "usage: adq")
+set_tests_properties(cli.MissingFile PROPERTIES PASS_REGULAR_EXPRESSION "cannot open file")
+set_tests_properties(cli.ParseError PROPERTIES PASS_REGULAR_EXPRESSION "error: Expected")
+set_tests_properties(cli.OutOfRangeLiteral PROPERTIES PASS_REGULAR_EXPRESSION "out of range")
 
 # All buildable targets that source/test instrumentation (coverage, sanitizers) applies to
 set(ADQ_ALL_TARGETS adequatec test_lexer test_ast ast_gtest integration_gtest)
@@ -167,12 +188,22 @@ if(ADQ_ENABLE_COVERAGE)
         set(COVERAGE_HTML_DIR ${CMAKE_BINARY_DIR}/coverage)
         add_custom_target(coverage
             COMMAND ${CMAKE_COMMAND} -E make_directory ${COVERAGE_HTML_DIR}
+            # Reset counters: a .gcda from a target ctest never runs (e.g. adq) goes stale on rebuild and breaks gcov
+            COMMAND find ${CMAKE_BINARY_DIR} -name "*.gcda" -delete
             COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
             COMMAND ${GCOVR_EXECUTABLE}
                     --root ${CMAKE_SOURCE_DIR}
                     --filter ${CMAKE_SOURCE_DIR}/src/
                     --exclude-unreachable-branches
+                    # The compiler emits each virtual destructor twice; count the line once
+                    --merge-lines
+                    # Drop compiler-made exception paths (throw edges, cleanup-only `}` lines) no test can reach
+                    --exclude-throw-branches
+                    --exclude-noncode-lines
+                    # A failed assert aborts, so no test can record that branch
+                    --exclude-branches-by-pattern "\\s*assert\\("
                     --print-summary
+                    --fail-under-line 90
                     --html-details ${COVERAGE_HTML_DIR}/index.html
                     ${CMAKE_BINARY_DIR}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}

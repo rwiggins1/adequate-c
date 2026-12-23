@@ -25,7 +25,6 @@ class AssignmentStmtAST;
 class IfStmtAST;
 class ForStmtAST;
 class WhileStmtAST;
-class DoStmtAST;
 
 // Declarations
 class DeclStmtAST;
@@ -67,7 +66,6 @@ public:
 	virtual void visit(IfStmtAST &node) = 0;
 	virtual void visit(ForStmtAST &node) = 0;
 	virtual void visit(WhileStmtAST &node) = 0;
-	virtual void visit(DoStmtAST &node) = 0;
 
 	// Declarations
 	virtual void visit(DeclStmtAST &node) = 0;

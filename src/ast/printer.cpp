@@ -246,12 +246,6 @@ void ASTPrinter::visit(WhileStmtAST &node) {
 	child(node.getBody());
 }
 
-void ASTPrinter::visit(DoStmtAST &node) {
-	line() << "DoStmt\n";
-	child(node.getBody());
-	child(node.getCondition());
-}
-
 // Declarations
 
 void ASTPrinter::visit(DeclStmtAST &node) {

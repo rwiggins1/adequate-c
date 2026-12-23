@@ -223,6 +223,14 @@ TEST(ParserExpr, ParseTypeConstMissingInner) {
 	ASSERT_TRUE(errors.hasErrors());
 }
 
+TEST(ParserExpr, ParseTypeStaticMissingInner) {
+	ErrorReporter errors;
+	auto type = parseType("static ;", errors);
+
+	ASSERT_EQ(type, nullptr);
+	ASSERT_TRUE(errors.hasErrors());
+}
+
 TEST(ParserExpr, UnaryOperatorPredicate) {
 	std::vector<std::string> unary_ops = {"&", "*", "+", "-", "~", "!"};
 	for (const auto &op : unary_ops) {
@@ -649,6 +657,7 @@ TEST(ParserExpr, UnaryExpr) {
 	expectUnaryOp("!true;", UnaryOp::NOT);
 	expectUnaryOp("~1;", UnaryOp::BIT_NOT);
 	expectUnaryOp("*ptr;", UnaryOp::MUL);
+	expectUnaryOp("&x;", UnaryOp::AND);
 }
 
 TEST(ParserExpr, ParserMultiplicative) {
@@ -780,13 +789,42 @@ TEST(ParserExpr, LogicalPrecedence) {
 
 TEST(ParserExpr, IncompleteExpressionErrors) {
 	std::vector<std::string> bad_inputs = {
-	    "1 + ;", "2 * ;", "1 << ;", "1 < ;",  "1 == ;", "1 & ;",
-	    "1 ^ ;", "1 | ;", "a && ;", "a || ;", "a ? ;"};
+	    "1 + ;", "2 * ;",  "1 << ;",    "1 < ;",  "1 == ;",
+	    "1 & ;", "1 ^ ;",  "1 | ;",	    "a && ;", "a || ;",
+	    "a ? ;", "a ? 1;", "a ? 1 : ;", "-;",     "();"};
 	for (const auto &src : bad_inputs) {
 		ErrorReporter errors;
 		auto expr = parseExpr(src, errors);
 		EXPECT_EQ(expr, nullptr) << src;
 		EXPECT_TRUE(errors.hasErrors()) << src;
+	}
+}
+
+// a ? 1 : b ? 2 : 3  =>  a ? 1 : (b ? 2 : 3)
+TEST(ParserExpr, TernaryIsRightAssociative) {
+	ErrorReporter errors;
+	auto expr = parseExpr("a ? 1 : b ? 2 : 3;", errors);
+
+	ASSERT_NE(expr, nullptr);
+	EXPECT_FALSE(errors.hasErrors());
+	EXPECT_EQ(dump(*expr), "TernaryExpr\n"
+			       "  VariableExpr a\n"
+			       "  IntegerLiteral 1\n"
+			       "  TernaryExpr\n"
+			       "    VariableExpr b\n"
+			       "    IntegerLiteral 2\n"
+			       "    IntegerLiteral 3\n");
+}
+
+TEST(ParserExpr, ArgListErrors) {
+	const std::vector<std::pair<std::string, std::string>> cases = {
+	    {"f(1;", "Expected ')' but got ;"},
+	    {"f(;", "Expected identifier, literal or '(' but got ;"},
+	};
+	for (const auto &[src, message] : cases) {
+		ErrorReporter errors;
+		parseExpr(src, errors);
+		expectOnlyError(errors, message, src);
 	}
 }
 
