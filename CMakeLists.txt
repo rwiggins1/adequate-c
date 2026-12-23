@@ -203,6 +203,7 @@ if(ADQ_ENABLE_COVERAGE)
                     # A failed assert aborts, so no test can record that branch
                     --exclude-branches-by-pattern "\\s*assert\\("
                     --print-summary
+                    --fail-under-line 90
                     --html-details ${COVERAGE_HTML_DIR}/index.html
                     ${CMAKE_BINARY_DIR}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}

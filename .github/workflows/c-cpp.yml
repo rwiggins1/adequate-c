@@ -55,6 +55,18 @@ jobs:
     - name: Build and run tests with ASan/UBSan
       run: make sanitize
 
+  coverage:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install gcovr
+      run: pipx install gcovr==8.9
+
+    - name: Run tests and require 90% line coverage
+      run: make coverage
+
   lint:
     runs-on: ubuntu-latest
 
