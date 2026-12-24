@@ -158,8 +158,16 @@ Token Lexer::charLit() {
 	text += current; // Opening '
 	advance();
 
+	if (current == '\'') {
+		text += current;
+		advance();
+		errors.error("empty character literal", start_line,
+			     start_column, ErrorPhase::LEXER);
+		return {TokenType::INVALID, text, start_line, start_column};
+	}
+
 	// Regular character
-	if (current != '\'' && position < src_length) {
+	if (position < src_length) {
 		text += current;
 		advance();
 	}
