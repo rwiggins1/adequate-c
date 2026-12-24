@@ -255,6 +255,20 @@ TEST(lexerTest, CharLiteral) {
 	EXPECT_FALSE(errors.hasErrors());
 }
 
+TEST(lexerTest, EmptyCharLiteral) {
+	ErrorReporter errors;
+	// The trailing ';' checks that the closing quote is consumed
+	auto tokens = lexAll("'';", errors);
+
+	ASSERT_EQ(tokens.size(), 2);
+	EXPECT_EQ(tokens[0].type, TokenType::INVALID);
+	EXPECT_EQ(tokens[0].lexeme, "''");
+	EXPECT_EQ(tokens[1].type, TokenType::SEMICOLON);
+	ASSERT_EQ(errors.getErrorCount(), 1);
+	EXPECT_EQ(errors.getErrors()[0].message, "empty character literal");
+	EXPECT_EQ(errors.getErrors()[0].phase, ErrorPhase::LEXER);
+}
+
 TEST(lexerTest, MultiCharCharLiteral) {
 	ErrorReporter errors;
 	auto tokens = lexAll("'ab'", errors);
